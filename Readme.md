@@ -22,7 +22,7 @@ Tài liệu chi tiết:
 
 | # | Phần | Task | Ước lượng (h) | Thực tế (h) | Chênh lệch (h) | Trạng thái |
 |---|------|------|:-------------:|:-----------:|:--------------:|------------|
-| BE1 | Backend | Nền tảng dự án, hạ tầng & package contracts | 3 | | | Chưa làm |
+| BE1 | Backend | Nền tảng dự án, hạ tầng & package contracts | 3 | | | Hoàn thành |
 | BE2 | Backend | Database schema với Drizzle | 2 | | | Chưa làm |
 | BE3 | Backend | Xác thực (better-auth + Redis) + hạ tầng oRPC & OpenAPI | 4 | | | Chưa làm |
 | BE4 | Backend | Task CRUD: contract → router → OpenAPI, phân quyền + test | 5 | | | Chưa làm |
