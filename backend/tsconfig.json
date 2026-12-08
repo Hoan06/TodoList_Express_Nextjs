@@ -9,7 +9,6 @@
 
     // Output — build do tsup đảm nhiệm
     "noEmit": true,
-    "sourceMap": true,
 
     // Strictness
     "strict": true,

@@ -100,6 +100,7 @@
   - `openapi.handler.ts`: `OpenAPIHandler` tại `/api/v1{/*path}`.
   - `docs.ts`: `GET /openapi.json` (từ `generateOpenAPI()`), `GET /docs` (Scalar UI, tắt ở production).
   - Cả hai handler mount **trước** `express.json()`.
+  - [ ] Trong `app.ts`, giữ `express.json()` **sau** `/api/auth`, `/rpc`, `/api/v1` (better-auth và oRPC tự đọc body).
 - [ ] **Bước 2 — Router:** `src/modules/auth/auth.router.ts` implement `auth.contract.ts`, đăng ký vào `src/orpc/router.ts`.
 
 ### Tiêu chí hoàn thành

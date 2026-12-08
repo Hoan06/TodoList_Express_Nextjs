@@ -5,6 +5,14 @@ import { env } from "../config/env";
 
 export const pool = new Pool({
   connectionString: env.DATABASE_URL,
+  // Tránh /health bị treo vô hạn khi DB không phản hồi.
+  connectionTimeoutMillis: 5_000,
+});
+
+// Bắt buộc phải có listener: client rảnh bị mất kết nối sẽ phát "error",
+// không có listener thì process bị crash.
+pool.on("error", (error: Error) => {
+  console.error("[db] idle client error:", error.message);
 });
 
 export const db = drizzle(pool);
