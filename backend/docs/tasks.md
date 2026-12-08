@@ -49,9 +49,9 @@
 **Mục tiêu:** Định nghĩa toàn bộ bảng bằng Drizzle và có migration chạy được.
 
 ### Việc cần làm
-- [ ] `drizzle.config.ts` (dialect `postgresql`, schema `src/db/schema`, output `drizzle/`).
-- [ ] `src/db/schema/auth.schema.ts`: các bảng của better-auth (`user`, `account`, `verification`, `session`) — sinh bằng `@better-auth/cli generate` để đúng định dạng của adapter Drizzle.
-- [ ] `src/db/schema/task.schema.ts`: bảng `task`
+- [x] `drizzle.config.ts` (dialect `postgresql`, schema `src/db/schema`, output `drizzle/`).
+- [x] `src/db/schema/auth.schema.ts`: các bảng của better-auth (`user`, `account`, `verification`, `session`) — sinh bằng `@better-auth/cli generate` để đúng định dạng của adapter Drizzle.
+- [x] `src/db/schema/task.schema.ts`: bảng `task`
   | Cột | Kiểu | Ghi chú |
   |-----|------|---------|
   | `id` | `uuid` PK | `defaultRandom()` |
@@ -62,10 +62,10 @@
   | `due_date` | `timestamptz` | nullable |
   | `created_at` | `timestamptz` NOT NULL | default `now()` |
   | `updated_at` | `timestamptz` NOT NULL | default `now()`, cập nhật khi sửa |
-- [ ] Index `(user_id, created_at)` để truy vấn danh sách task theo user.
-- [ ] Khai báo `relations` giữa `user` ↔ `task`.
-- [ ] `src/db/schema/index.ts` export toàn bộ schema.
-- [ ] Chạy `db:generate` → commit thư mục `drizzle/`, chạy `db:migrate`.
+- [x] Index `(user_id, created_at)` để truy vấn danh sách task theo user.
+- [x] Khai báo `relations` giữa `user` ↔ `task`.
+- [x] `src/db/schema/index.ts` export toàn bộ schema.
+- [x] Chạy `db:generate` → commit thư mục `drizzle/`, chạy `db:migrate`.
 
 ### Tiêu chí hoàn thành
 - `pnpm db:migrate` trên DB trống tạo đủ bảng, không lỗi.
