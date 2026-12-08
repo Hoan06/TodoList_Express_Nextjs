@@ -1,0 +1,137 @@
+name: CI
+
+# Chỉ chạy CI cho pull request (không có bước CD/deploy).
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}"
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, typecheck & build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck @app/contract
+        run: pnpm --filter @app/contract typecheck
+
+      - name: Typecheck backend
+        run: pnpm --filter backend typecheck
+
+      - name: Build backend
+        run: pnpm --filter backend build
+
+      - name: Lint frontend
+        run: pnpm --filter frontend lint
+
+      - name: Build frontend
+        run: pnpm --filter frontend build
+
+  health-smoke:
+    name: Backend health smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: checks
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: app
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d app"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      NODE_ENV: test
+      PORT: 4000
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/app
+      REDIS_URL: redis://localhost:6379
+      BETTER_AUTH_SECRET: ci-only-better-auth-secret-at-least-32-chars
+      BETTER_AUTH_URL: http://localhost:4000
+      FRONTEND_URL: http://localhost:3000
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build backend
+        run: pnpm --filter backend build
+
+      - name: Start server and check /health
+        run: |
+          node backend/dist/index.js &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+
+          HEALTHY=false
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://localhost:4000/health -o /tmp/health.json; then
+              HEALTHY=true
+              break
+            fi
+            echo "Waiting for backend... (attempt $attempt/30)"
+            sleep 1
+          done
+
+          if [ "$HEALTHY" != "true" ]; then
+            echo "::error::Backend did not become healthy after 30 attempts"
+            exit 1
+          fi
+
+          echo "Health response:"
+          cat /tmp/health.json
+
+          grep -q '"db":"ok"' /tmp/health.json
+          grep -q '"redis":"ok"' /tmp/health.json

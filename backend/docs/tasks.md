@@ -22,18 +22,18 @@
 **Mục tiêu:** Có workspace với package `@app/contract`, một server Express 5 chạy được, đọc cấu hình an toàn, kết nối được Postgres và Redis.
 
 ### Việc cần làm
-- [ ] `pnpm-workspace.yaml` ở thư mục gốc: `frontend`, `backend`, `packages/*`. Gộp lockfile về root, xoá `pnpm-workspace.yaml` / `pnpm-lock.yaml` riêng lẻ trong từng package.
-- [ ] Chuyển `contracts/` (root) → `packages/contracts/`, giữ tên package `@app/contract`.
+- [x] `pnpm-workspace.yaml` ở thư mục gốc: `frontend`, `backend`, `packages/*`. Gộp lockfile về root, xoá `pnpm-workspace.yaml` / `pnpm-lock.yaml` riêng lẻ trong từng package.
+- [x] Chuyển `contracts/` (root) → `packages/contracts/`, giữ tên package `@app/contract`.
   - `package.json`: `exports` gồm `"."` → `./src/index.ts` và `"./openapi"` → `./src/openapi.ts`, script `openapi:generate`.
   - Cài thêm: `@orpc/openapi`, `@orpc/zod`; dev: `tsx`, `typescript`.
   - Tạo khung `src/index.ts` (contract rỗng), `tsconfig.json`.
-- [ ] Backend: thêm `@app/contract@workspace:*`, `@orpc/openapi`; cài `drizzle-orm`, `drizzle-kit` (dev).
-- [ ] Chỉnh `tsconfig.json` cho Node (`types: ["node"]`, `moduleResolution: "Bundler"`, `noEmit`), thêm `tsup.config.ts` (`noExternal: ["@app/contract"]`).
-- [ ] Scripts backend: `dev`, `build`, `start`, `typecheck`, `db:generate`, `db:migrate`, `db:studio`.
-- [ ] `docker-compose.yml` ở root: `postgres:17`, `redis:7-alpine`.
-- [ ] `src/config/env.ts`: validate biến môi trường bằng Zod, sai thì in lỗi và thoát. Thêm `.env.example`.
-- [ ] `src/db/client.ts` (Drizzle + `pg` Pool), `src/lib/redis.ts` (ioredis).
-- [ ] `src/app.ts` + `src/index.ts`: Express app, CORS (`credentials: true`, origin = `FRONTEND_URL`), `GET /health` (kiểm tra DB + Redis), error handler chung, graceful shutdown (đóng Pool + Redis).
+- [x] Backend: thêm `@app/contract@workspace:*`, `@orpc/openapi`; cài `drizzle-orm`, `drizzle-kit` (dev).
+- [x] Chỉnh `tsconfig.json` cho Node (`types: ["node"]`, `moduleResolution: "Bundler"`, `noEmit`), thêm `tsup.config.ts` (`noExternal: ["@app/contract"]`).
+- [x] Scripts backend: `dev`, `build`, `start`, `typecheck`, `db:generate`, `db:migrate`, `db:studio`.
+- [x] `docker-compose.yml` ở root: `postgres:17`, `redis:7-alpine`.
+- [x] `src/config/env.ts`: validate biến môi trường bằng Zod, sai thì in lỗi và thoát. Thêm `.env.example`.
+- [x] `src/db/client.ts` (Drizzle + `pg` Pool), `src/lib/redis.ts` (ioredis).
+- [x] `src/app.ts` + `src/index.ts`: Express app, CORS (`credentials: true`, origin = `FRONTEND_URL`), `GET /health` (kiểm tra DB + Redis), error handler chung, graceful shutdown (đóng Pool + Redis).
 
 ### Tiêu chí hoàn thành
 - `pnpm install` ở root chạy một lần cho cả workspace; backend import được `@app/contract`.
@@ -100,6 +100,7 @@
   - `openapi.handler.ts`: `OpenAPIHandler` tại `/api/v1{/*path}`.
   - `docs.ts`: `GET /openapi.json` (từ `generateOpenAPI()`), `GET /docs` (Scalar UI, tắt ở production).
   - Cả hai handler mount **trước** `express.json()`.
+  - [ ] Trong `app.ts`, giữ `express.json()` **sau** `/api/auth`, `/rpc`, `/api/v1` (better-auth và oRPC tự đọc body).
 - [ ] **Bước 2 — Router:** `src/modules/auth/auth.router.ts` implement `auth.contract.ts`, đăng ký vào `src/orpc/router.ts`.
 
 ### Tiêu chí hoàn thành
